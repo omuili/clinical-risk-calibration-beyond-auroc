@@ -1,0 +1,14 @@
+variable,type,missing_n,missing_pct,mean,sd,min,max,n_levels
+age,numeric,0,0.0,49.052,16.467,20.0,80.0,
+bmi,numeric,0,0.0,28.571,5.177,14.0,52.951,
+waist,numeric,330,5.5,92.274,15.549,55.0,157.948,
+systolic_mean,numeric,0,0.0,122.047,16.978,80.0,190.4,
+diastolic_mean,numeric,0,0.0,72.072,11.026,40.0,111.962,
+cholesterol,numeric,287,4.78,190.1,40.314,80.0,343.042,
+hdl,numeric,319,5.32,52.812,15.149,15.0,120.0,
+triglycerides,numeric,306,5.1,114.761,67.857,20.0,812.894,
+sex,categorical,0,0.0,,,,,2.0
+race,categorical,0,0.0,,,,,5.0
+education,categorical,318,5.3,,,,,5.0
+smoker,categorical,0,0.0,,,,,2.0
+hypertension,categorical,0,0.0,,,,,2.0

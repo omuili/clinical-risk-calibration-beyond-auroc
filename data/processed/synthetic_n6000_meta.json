@@ -1,0 +1,31 @@
+{
+  "name": "synthetic_n6000",
+  "source": "synthetic",
+  "description": "Synthetic data imitating the structure of the CDC files. For pipeline testing and metric validation only.",
+  "n_rows": 6000,
+  "n_features": 13,
+  "n_positive": 747,
+  "prevalence": 0.1245,
+  "categorical": [
+    "sex",
+    "race",
+    "education",
+    "smoker",
+    "hypertension"
+  ],
+  "features": [
+    "age",
+    "bmi",
+    "waist",
+    "systolic_mean",
+    "diastolic_mean",
+    "cholesterol",
+    "hdl",
+    "triglycerides",
+    "sex",
+    "race",
+    "education",
+    "smoker",
+    "hypertension"
+  ]
+}

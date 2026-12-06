@@ -1,0 +1,35 @@
+{
+  "name": "nhanes_2021_2023",
+  "source": "nhanes",
+  "description": "NHANES August 2021-August 2023. Outcome: HbA1c >= 6.5% (lab-confirmed diabetes). Adults aged 20+.",
+  "n_rows": 5767,
+  "n_features": 17,
+  "n_positive": 721,
+  "prevalence": 0.12502,
+  "categorical": [
+    "RIAGENDR",
+    "RIDRETH3",
+    "DMDEDUC2",
+    "SMQ020",
+    "BPQ020"
+  ],
+  "features": [
+    "RIAGENDR",
+    "RIDAGEYR",
+    "RIDRETH3",
+    "DMDEDUC2",
+    "INDFMPIR",
+    "BMXBMI",
+    "BMXWAIST",
+    "BMXHT",
+    "BMXWT",
+    "LBXTC",
+    "LBDHDD",
+    "LBXTLG",
+    "LBDLDL",
+    "SMQ020",
+    "BPQ020",
+    "systolic_mean",
+    "diastolic_mean"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "package_version": "1.0.0",
+  "profile": "full",
+  "protocol": {
+    "n_splits": 5,
+    "n_seeds": 10,
+    "base_seed": 20261102,
+    "tuning_enabled": true,
+    "tuning_n_iter": 30,
+    "tuning_inner_splits": 3,
+    "tuning_scoring": "neg_log_loss",
+    "calibration_frac": 0.25,
+    "max_rows": null,
+    "ece_bins": 10,
+    "ece_strategy": "quantile"
+  },
+  "models": [
+    "logistic_regression",
+    "decision_tree",
+    "random_forest",
+    "gradient_boosting",
+    "mlp"
+  ],
+  "calibrators": [
+    "raw",
+    "platt",
+    "isotonic",
+    "beta"
+  ],
+  "datasets": [
+    {
+      "name": "brfss_2023",
+      "n_rows": 50000,
+      "n_features": 18,
+      "prevalence": 0.14286
+    },
+    {
+      "name": "nhanes_2021_2023",
+      "n_rows": 5767,
+      "n_features": 17,
+      "prevalence": 0.12502
+    },
+    {
+      "name": "synthetic_n6000",
+      "n_rows": 6000,
+      "n_features": 13,
+      "prevalence": 0.1245
+    }
+  ],
+  "elapsed_seconds": 4785.8,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "sklearn": "1.9.1",
+    "scipy": "1.18.1",
+    "xgboost": "3.4.1",
+    "matplotlib": "3.11.2"
+  }
+}

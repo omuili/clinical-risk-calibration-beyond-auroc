@@ -1,0 +1,140 @@
+# Dataset specifications for the clinical calibration study.
+#
+# IMPORTANT: NHANES and BRFSS variable names change between cycles. The names
+# below are for the NHANES August 2021-August 2023 cycle (file suffix "_L") and
+# BRFSS 2023. If a loader reports a missing variable, look it up in the CDC
+# codebook for that cycle and correct it here -- no Python needs editing.
+#
+#   NHANES codebooks: https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?Cycle=2021-2023
+#   BRFSS codebooks:  https://www.cdc.gov/brfss/annual_data/annual_data.htm
+
+nhanes:
+  cycle: "2021-2023"
+  suffix: "L"
+  base_url: "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles"
+
+  # Each entry is one .xpt file, merged on SEQN (participant id).
+  files:
+    DEMO:
+      vars: [SEQN, RIAGENDR, RIDAGEYR, RIDRETH3, DMDEDUC2, INDFMPIR]
+      required: true
+    BMX:
+      vars: [SEQN, BMXBMI, BMXWAIST, BMXHT, BMXWT]
+      required: true
+    GHB:
+      vars: [SEQN, LBXGH]          # glycohemoglobin (HbA1c, %) -- defines the outcome
+      required: true
+    BPXO:
+      vars: [SEQN, BPXOSY1, BPXOSY2, BPXOSY3, BPXODI1, BPXODI2, BPXODI3]
+      required: false
+    TCHOL:
+      vars: [SEQN, LBXTC]          # total cholesterol mg/dL
+      required: false
+    HDL:
+      vars: [SEQN, LBDHDD]         # HDL cholesterol mg/dL
+      required: false
+    TRIGLY:
+      # Triglycerides are LBXTLG in this cycle, not LBXTR as in earlier ones.
+      # LBDLDL is the Friedewald LDL estimate; the file also carries
+      # Martin-Hopkins (LBDLDLM) and NIH equation 2 (LBDLDLN) variants.
+      vars: [SEQN, LBXTLG, LBDLDL]  # triglycerides (mg/dL), LDL (mg/dL)
+      required: false
+    SMQ:
+      vars: [SEQN, SMQ020]         # smoked >=100 cigarettes in life
+      required: false
+    BPQ:
+      vars: [SEQN, BPQ020]         # ever told had high blood pressure
+      required: false
+
+  target:
+    # Lab-confirmed diabetes: HbA1c >= 6.5% is the ADA diagnostic threshold.
+    name: "diabetes_hba1c"
+    source_var: "LBXGH"
+    threshold: 6.5
+    operator: ">="
+
+  inclusion:
+    min_age: 20            # adults only; HbA1c thresholds differ in children
+    require_target: true   # drop records with no HbA1c measurement
+
+  # Derived features computed after merge (see src/calib/data/nhanes.py).
+  derived:
+    - systolic_mean        # mean of available BPXOSY1-3
+    - diastolic_mean       # mean of available BPXODI1-3
+
+  # Columns that must never be used as predictors: they leak the outcome.
+  leakage_exclude:
+    - LBXGH                # the outcome itself
+    - LBXGLU               # fasting glucose: same construct as the outcome
+    - LBXIN                # insulin
+    - DIQ010               # self-reported diabetes diagnosis
+
+  categorical: [RIAGENDR, RIDRETH3, DMDEDUC2, SMQ020, BPQ020]
+
+brfss:
+  year: 2023
+  base_url: "https://www.cdc.gov/brfss/annual_data/2023/files"
+  archive: "LLCP2023XPT.zip"
+  member: "LLCP2023.XPT "    # note: CDC ships this name with a trailing space
+
+  target:
+    # Self-reported: 1 = yes diabetes, 2 = yes but only during pregnancy,
+    # 3 = no, 4 = no but prediabetes, 7 = don't know, 9 = refused.
+    # Positive class is code 1 only; 2/4 are dropped as ambiguous, 7/9 dropped.
+    name: "diabetes_selfreport"
+    source_var: "DIABETE4"
+    positive_codes: [1]
+    drop_codes: [2, 4, 7, 9]
+
+  vars:
+    - _AGE80        # imputed age, capped at 80
+    - SEXVAR
+    - _BMI5         # body mass index * 100
+    # Five-level race/ethnicity grouping. The 2023 file has no _RACE1; the
+    # race variables it does carry are _RACE, _RACEGR3, _RACEG21, _IMPRACE,
+    # _RACEPRV, _MRACE1 and _CRACE1. _RACEGR3 is the standard analytic
+    # grouping and keeps cardinality low. Swap in _IMPRACE (imputed, no
+    # missing values) or _RACE (8 categories) here if preferred.
+    - _RACEGR3      # race/ethnicity, 5 groups
+    - _EDUCAG       # education level
+    - _INCOMG1      # income category
+    - SMOKE100
+    - _RFHYPE6      # high blood pressure
+    - TOLDHI3       # high cholesterol
+    - _TOTINDA      # any physical activity
+    - GENHLTH       # general health, 1-5
+    - MENTHLTH
+    - PHYSHLTH
+    - CVDINFR4      # heart attack
+    - CVDCRHD4      # coronary heart disease
+    - CVDSTRK3      # stroke
+    - CHCKDNY2      # kidney disease
+    - _DRNKWK2      # drinks per week
+
+  # BRFSS uses 7/9, 77/99, 777/999 for don't know / refused. These are mapped
+  # to missing per variable before modelling.
+  missing_codes:
+    GENHLTH: [7, 9]
+    MENTHLTH: [77, 99]
+    PHYSHLTH: [77, 99]
+    SMOKE100: [7, 9]
+    TOLDHI3: [7, 9]
+    CVDINFR4: [7, 9]
+    CVDCRHD4: [7, 9]
+    CVDSTRK3: [7, 9]
+    CHCKDNY2: [7, 9]
+    _RFHYPE6: [9]
+    _TOTINDA: [9]
+    _EDUCAG: [9]
+    _INCOMG1: [9]
+    _RACEGR3: [9]
+    _DRNKWK2: [99900]
+
+  categorical: [SEXVAR, _RACEGR3, _EDUCAG, _INCOMG1, SMOKE100, _RFHYPE6,
+                TOLDHI3, _TOTINDA, CVDINFR4, CVDCRHD4, CVDSTRK3, CHCKDNY2]
+
+  # BRFSS has ~400k respondents. Fitting 5 model families x 4 calibrators x
+  # repeated CV on all of them is not feasible on a laptop or free Colab, so a
+  # stratified subsample is drawn with a fixed seed. Set to null to use all.
+  subsample_n: 50000
+  subsample_seed: 20261102

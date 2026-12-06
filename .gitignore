@@ -1,0 +1,35 @@
+# Downloaded CDC files: ~200 MB, and reproducible by running `make data`.
+# These are the only generated files kept out of the repository.
+data/raw/
+
+# Everything below is deliberately NOT ignored.
+#
+# The prepared datasets, the results and the figures are committed on
+# purpose. The Colab notebook is a deliverable: a reader opening it must see
+# the numbers that appear in the report, and must be able to run it without
+# a successful download from cdc.gov, which is blocked from some networks.
+# Committing the outputs is what makes the notebook reproducible rather than
+# merely runnable.
+#
+# One thing to check before the first push: results/predictions.parquet
+# holds every test prediction from one seed and grows with the datasets.
+# GitHub warns above 50 MB and refuses above 100 MB.
+#
+#     ls -lh results/predictions.parquet
+#
+# If it is too large, add it to this file. The analysis degrades gracefully:
+# scripts/03_analyze.py logs a warning and skips the threshold metrics, the
+# calibration floor, and the reliability, ROC, confusion and decision-curve
+# figures, while every committed table and figure stays readable.
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+
+# OS
+.DS_Store

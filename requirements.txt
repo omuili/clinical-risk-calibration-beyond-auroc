@@ -1,0 +1,17 @@
+# Pinned to the versions the project was developed and tested against on
+# 2 November 2026. Google Colab ships recent versions of most of these; the
+# notebook installs only what is missing.
+#
+#   pip install -r requirements.txt
+
+numpy>=1.26,<3
+pandas>=2.1
+scikit-learn>=1.4
+scipy>=1.11
+matplotlib>=3.8
+xgboost>=2.0
+pyarrow>=14.0        # parquet read/write for processed data and predictions
+PyYAML>=6.0          # config files
+
+# Testing
+pytest>=7.4

@@ -1,0 +1,43 @@
+{
+  "name": "brfss_2023",
+  "source": "brfss",
+  "description": "BRFSS 2023. Outcome: self-reported diabetes diagnosis (DIABETE4 == 1); gestational diabetes and prediabetes excluded.",
+  "n_rows": 50000,
+  "n_features": 18,
+  "n_positive": 7143,
+  "prevalence": 0.14286,
+  "categorical": [
+    "SEXVAR",
+    "_RACEGR3",
+    "_EDUCAG",
+    "_INCOMG1",
+    "SMOKE100",
+    "_RFHYPE6",
+    "TOLDHI3",
+    "_TOTINDA",
+    "CVDINFR4",
+    "CVDCRHD4",
+    "CVDSTRK3",
+    "CHCKDNY2"
+  ],
+  "features": [
+    "_AGE80",
+    "SEXVAR",
+    "bmi",
+    "_RACEGR3",
+    "_EDUCAG",
+    "_INCOMG1",
+    "SMOKE100",
+    "_RFHYPE6",
+    "TOLDHI3",
+    "_TOTINDA",
+    "GENHLTH",
+    "MENTHLTH",
+    "PHYSHLTH",
+    "CVDINFR4",
+    "CVDCRHD4",
+    "CVDSTRK3",
+    "CHCKDNY2",
+    "_DRNKWK2"
+  ]
+}

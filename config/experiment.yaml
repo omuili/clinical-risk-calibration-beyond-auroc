@@ -1,0 +1,107 @@
+# Experiment protocol. Two profiles are provided; pick one with --profile.
+#
+# "quick" is for checking that everything runs end to end (minutes).
+# "full"  is the protocol described in the proposal (hours).
+
+profiles:
+
+  smoke:
+    # Absolute fastest check that nothing is broken. Not a result.
+    n_splits: 3
+    n_seeds: 1
+    base_seed: 20261102
+    tuning:
+      enabled: false
+      n_iter: 1
+      inner_splits: 2
+      scoring: neg_log_loss
+    calibration_frac: 0.25
+    bootstrap_n: 100
+    max_rows: 1500
+
+  quick:
+    n_splits: 3
+    n_seeds: 1
+    base_seed: 20261102
+    tuning:
+      enabled: true
+      n_iter: 5          # randomized search candidates
+      inner_splits: 2
+      scoring: neg_log_loss
+    calibration_frac: 0.25   # share of each training fold held out to fit calibrators
+    bootstrap_n: 200         # bootstrap draws for reliability diagram bands
+    max_rows: 3000           # cap rows per dataset for speed
+
+  supplementary:
+    # For scripts/04_supplementary.py only: class weighting, permutation
+    # importance and learning curves. Both arms of the weighting comparison
+    # are tuned, so the cost is twice the usual per fold; three folds, five
+    # candidates and a row cap keep it to minutes rather than hours on the
+    # 50,000-row dataset. These results are read qualitatively. Report them
+    # as supplementary, never beside the main tables as though they came
+    # from the same protocol.
+    n_splits: 3
+    n_seeds: 1
+    base_seed: 20261102
+    tuning:
+      enabled: true
+      n_iter: 5
+      inner_splits: 3
+      scoring: neg_log_loss
+    calibration_frac: 0.25
+    bootstrap_n: 500
+    max_rows: 15000
+
+  full:
+    n_splits: 5
+    n_seeds: 10
+    base_seed: 20261102
+    tuning:
+      enabled: true
+      n_iter: 30
+      inner_splits: 3
+      scoring: neg_log_loss
+    calibration_frac: 0.25
+    bootstrap_n: 2000
+    max_rows: null
+
+# Models to include. Names map to factories in src/calib/models.py.
+models:
+  - logistic_regression
+  - decision_tree
+  - random_forest
+  - gradient_boosting
+  - mlp
+
+# Calibration treatments. "raw" means no post-hoc correction.
+calibrators:
+  - raw
+  - platt
+  - isotonic
+  - beta
+
+metrics:
+  ece_bins: 10
+  ece_strategy: quantile     # equal-frequency bins; "uniform" for equal-width
+  # Net benefit is evaluated across this range of threshold probabilities.
+  net_benefit_thresholds: [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+
+  # Thresholds at which the confusion matrix and everything derived from it
+  # are reported (RQ5). 0.5 is included not because it is sensible on an
+  # outcome this rare but because it is what software applies by default,
+  # and the contrast with the others is the point of the table.
+  classification_thresholds: [0.05, 0.10, 0.15, 0.20, 0.30, 0.50]
+
+  # Draws used to simulate the expected calibration error of a perfectly
+  # calibrated model at each fold size (RQ6). Several observed values land
+  # within 0.004 of their own 95th percentile, and at 200 draws that
+  # percentile is itself noisy enough to flip a marginal call between runs.
+  # 1000 costs a few extra minutes and makes the boundary reproducible.
+  floor_simulations: 1000
+
+# Primary research questions are pre-specified; Holm correction is applied
+# within each family of comparisons rather than across all of them.
+analysis:
+  primary_metrics: [roc_auc, ece]
+  alpha: 0.05
+  correction: holm
